@@ -31,6 +31,6 @@ class CurrencyIsoCodeWidget extends AbstractWidget
 
     public function getCurrencyIsoCode(): ?string
     {
-        return $this->getFactory()->getCurrencyPlugin()->getCurrent()->getCode();
+        return $this->getFactory()->getCurrentCurrencyTransfer()->getCode();
     }
 }

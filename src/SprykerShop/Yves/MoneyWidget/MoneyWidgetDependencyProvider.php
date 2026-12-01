@@ -10,29 +10,20 @@ namespace SprykerShop\Yves\MoneyWidget;
 use Money\Currencies\ISOCurrencies;
 use Money\Parser\IntlMoneyParser;
 use NumberFormatter;
+use Spryker\Client\Currency\CurrencyClientInterface;
 use Spryker\Shared\Money\Dependency\Parser\MoneyToParserBridge;
 use Spryker\Yves\Kernel\AbstractBundleDependencyProvider;
 use Spryker\Yves\Kernel\Container;
-use SprykerShop\Yves\CurrencyWidget\Plugin\CurrencyPlugin;
 use SprykerShop\Yves\MoneyWidget\Dependency\Client\MoneyWidgetToLocaleClientBridge;
 use SprykerShop\Yves\MoneyWidget\Dependency\Client\MoneyWidgetToLocaleClientInterface;
 
 class MoneyWidgetDependencyProvider extends AbstractBundleDependencyProvider
 {
-    /**
-     * @var string
-     */
-    public const CLIENT_LOCALE = 'CLIENT_LOCALE';
+    public const string CLIENT_LOCALE = 'CLIENT_LOCALE';
 
-    /**
-     * @var string
-     */
-    public const MONEY_PARSER = 'MONEY_PARSER';
+    public const string MONEY_PARSER = 'MONEY_PARSER';
 
-    /**
-     * @var string
-     */
-    public const CURRENCY_PLUGIN = 'CURRENCY_PLUGIN';
+    public const string CLIENT_CURRENCY = 'CLIENT_CURRENCY';
 
     /**
      * @param \Spryker\Yves\Kernel\Container $container
@@ -42,7 +33,7 @@ class MoneyWidgetDependencyProvider extends AbstractBundleDependencyProvider
     public function provideDependencies(Container $container)
     {
         $container = $this->addMoneyParser($container);
-        $container = $this->addCurrencyPlugin($container);
+        $container = $this->addCurrencyClient($container);
         $container = $this->addLocaleClient($container);
 
         return $container;
@@ -114,15 +105,10 @@ class MoneyWidgetDependencyProvider extends AbstractBundleDependencyProvider
         return $isoCurrencies;
     }
 
-    /**
-     * @param \Spryker\Yves\Kernel\Container $container
-     *
-     * @return \Spryker\Yves\Kernel\Container
-     */
-    protected function addCurrencyPlugin(Container $container)
+    protected function addCurrencyClient(Container $container): Container
     {
-        $container->set(static::CURRENCY_PLUGIN, function () {
-            return $this->getCurrencyPlugin();
+        $container->set(static::CLIENT_CURRENCY, function (Container $container): CurrencyClientInterface {
+            return $container->getLocator()->currency()->client();
         });
 
         return $container;
@@ -137,13 +123,5 @@ class MoneyWidgetDependencyProvider extends AbstractBundleDependencyProvider
         });
 
         return $container;
-    }
-
-    /**
-     * @return \SprykerShop\Yves\CurrencyWidget\Plugin\CurrencyPluginInterface
-     */
-    protected function getCurrencyPlugin()
-    {
-        return new CurrencyPlugin();
     }
 }

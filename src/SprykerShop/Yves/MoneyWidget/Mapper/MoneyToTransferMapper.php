@@ -8,19 +8,14 @@
 namespace SprykerShop\Yves\MoneyWidget\Mapper;
 
 use Money\Money;
+use Spryker\Client\Currency\CurrencyClientInterface;
 use Spryker\Shared\Money\Mapper\MoneyToTransferMapper as SharedMoneyToTransferMapper;
-use SprykerShop\Yves\CurrencyWidget\Plugin\CurrencyPluginInterface;
 
 class MoneyToTransferMapper extends SharedMoneyToTransferMapper
 {
-    /**
-     * @var \SprykerShop\Yves\CurrencyWidget\Plugin\CurrencyPluginInterface
-     */
-    protected $currencyPlugin;
-
-    public function __construct(CurrencyPluginInterface $currencyPlugin)
-    {
-        $this->currencyPlugin = $currencyPlugin;
+    public function __construct(
+        protected CurrencyClientInterface $currencyClient,
+    ) {
     }
 
     /**
@@ -30,6 +25,6 @@ class MoneyToTransferMapper extends SharedMoneyToTransferMapper
      */
     protected function getCurrencyTransfer(Money $money)
     {
-        return $this->currencyPlugin->fromIsoCode($money->getCurrency()->getCode());
+        return $this->currencyClient->fromIsoCode($money->getCurrency()->getCode());
     }
 }

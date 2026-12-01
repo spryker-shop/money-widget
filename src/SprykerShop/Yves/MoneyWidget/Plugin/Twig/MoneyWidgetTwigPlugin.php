@@ -18,15 +18,9 @@ use Twig\TwigFunction;
  */
 class MoneyWidgetTwigPlugin extends AbstractPlugin implements TwigPluginInterface
 {
-    /**
-     * @var string
-     */
-    protected const FUNCTION_NAME_MONEY_SYMBOL = 'moneySymbol';
+    protected const string FUNCTION_NAME_MONEY_SYMBOL = 'moneySymbol';
 
-    /**
-     * @var string
-     */
-    protected const FUNCTION_NAME_CURRENCY_ISO_CODE = 'currencyIsoCode';
+    protected const string FUNCTION_NAME_CURRENCY_ISO_CODE = 'currencyIsoCode';
 
     /**
      * {@inheritDoc}
@@ -60,7 +54,7 @@ class MoneyWidgetTwigPlugin extends AbstractPlugin implements TwigPluginInterfac
                 return '';
             }
 
-            return $this->getFactory()->getCurrencyPlugin()->fromIsoCode($isoCode);
+            return $this->getFactory()->getCurrencyTransferByIsoCode($isoCode);
         });
     }
 
@@ -72,7 +66,7 @@ class MoneyWidgetTwigPlugin extends AbstractPlugin implements TwigPluginInterfac
     protected function getCurrencyIsoCodeFunction(): TwigFunction
     {
         return new TwigFunction(static::FUNCTION_NAME_CURRENCY_ISO_CODE, function () {
-            return $this->getFactory()->getCurrencyPlugin()->getCurrent()->getCode();
+            return $this->getFactory()->getCurrentCurrencyTransfer()->getCode();
         });
     }
 }

@@ -14,6 +14,8 @@ use Spryker\Shared\Money\Formatter\MoneyFormatterCollection;
 use Spryker\Yves\Kernel\AbstractPlugin;
 
 /**
+ * @deprecated Use {@link \Spryker\Yves\Money\Plugin\MoneyPlugin} instead.
+ *
  * @method \Spryker\Yves\Money\MoneyFactory getFactory()
  */
 class MoneyPlugin extends AbstractPlugin implements MoneyPluginInterface

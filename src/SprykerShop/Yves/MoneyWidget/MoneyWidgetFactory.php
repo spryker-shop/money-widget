@@ -7,6 +7,8 @@
 
 namespace SprykerShop\Yves\MoneyWidget;
 
+use Generated\Shared\Transfer\CurrencyTransfer;
+use Spryker\Client\Currency\CurrencyClientInterface;
 use Spryker\Shared\Money\Builder\MoneyBuilder;
 use Spryker\Shared\Money\Converter\DecimalToIntegerConverter;
 use Spryker\Shared\Money\Converter\IntegerToDecimalConverter;
@@ -22,6 +24,13 @@ use SprykerShop\Yves\MoneyWidget\Mapper\MoneyToTransferMapper;
 
 class MoneyWidgetFactory extends AbstractFactory
 {
+    protected static ?CurrencyTransfer $currentCurrencyTransfer = null;
+
+    /**
+     * @var array<string, \Generated\Shared\Transfer\CurrencyTransfer>
+     */
+    protected static array $currencyTransfersByIsoCode = [];
+
     /**
      * @return \Spryker\Shared\Money\Builder\MoneyBuilderInterface
      */
@@ -30,7 +39,7 @@ class MoneyWidgetFactory extends AbstractFactory
         return new MoneyBuilder(
             $this->createMoneyToTransferMapper(),
             $this->createDecimalToIntegerConverter(),
-            (string)$this->getCurrencyPlugin()->getCurrent()->getCode(),
+            (string)$this->getCurrentCurrencyTransfer()->getCode(),
         );
     }
 
@@ -88,16 +97,31 @@ class MoneyWidgetFactory extends AbstractFactory
     public function createMoneyToTransferMapper()
     {
         return new MoneyToTransferMapper(
-            $this->getCurrencyPlugin(),
+            $this->getCurrencyClient(),
         );
     }
 
-    /**
-     * @return \SprykerShop\Yves\CurrencyWidget\Plugin\CurrencyPluginInterface
-     */
-    public function getCurrencyPlugin()
+    public function getCurrentCurrencyTransfer(): CurrencyTransfer
     {
-        return $this->getProvidedDependency(MoneyWidgetDependencyProvider::CURRENCY_PLUGIN);
+        if (static::$currentCurrencyTransfer === null) {
+            static::$currentCurrencyTransfer = $this->getCurrencyClient()->getCurrent();
+        }
+
+        return clone static::$currentCurrencyTransfer;
+    }
+
+    public function getCurrencyTransferByIsoCode(string $isoCode): CurrencyTransfer
+    {
+        if (!isset(static::$currencyTransfersByIsoCode[$isoCode])) {
+            static::$currencyTransfersByIsoCode[$isoCode] = $this->getCurrencyClient()->fromIsoCode($isoCode);
+        }
+
+        return clone static::$currencyTransfersByIsoCode[$isoCode];
+    }
+
+    public function getCurrencyClient(): CurrencyClientInterface
+    {
+        return $this->getProvidedDependency(MoneyWidgetDependencyProvider::CLIENT_CURRENCY);
     }
 
     public function getLocaleClient(): MoneyWidgetToLocaleClientInterface
