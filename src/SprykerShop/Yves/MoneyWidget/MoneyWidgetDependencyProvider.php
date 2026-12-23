@@ -96,7 +96,7 @@ class MoneyWidgetDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
-     * @return \Money\Currencies\ISOCurrencies
+     * @return \Money\Currencies\ISOCurrencies<int|string, \Money\Currency>
      */
     protected function getIsoCurrencies()
     {
